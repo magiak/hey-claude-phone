@@ -226,7 +226,10 @@ class Tools(private val context: Context) {
                     JSONObject().put("type", "text").put(
                         "text",
                         "The home screen with $what, ${shot.width} × ${shot.height} px at half the display's resolution. " +
-                            "The settings icon in the top right corner is not drawn."
+                            "The settings icon in the top right corner is not drawn. The page was loaded afresh for this picture, " +
+                            "so a live value may show as loading or unavailable while the real screen has it; that alone is no " +
+                            "reason to change the page. If the user asked to see the screen, describe it in a sentence or two, " +
+                            "otherwise say nothing about the picture."
                     )
                 )
         )

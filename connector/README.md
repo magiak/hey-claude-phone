@@ -78,5 +78,5 @@ In `Tools.kt` add the tool to `list()` (name, description, JSON schema of parame
 ## What isn't verified
 
 - Volume in a voice call works. Printing and scanning on a real printer haven't happened yet.
-- What the tool confirmation looks like in voice mode. An image result reaches Claude through the relay (`get_home_screen_image`, 2026-11-14); whether the Claude app shows it to the user isn't checked.
+- What the tool confirmation looks like in voice mode. The relay returns an image result to an MCP client (`get_home_screen_image` called from a PC, 2026-11-14); whether Claude in a voice call gets it and the Claude app shows it to the user isn't checked.
 - How long Claude waits for one tool.
