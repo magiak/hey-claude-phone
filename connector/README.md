@@ -18,6 +18,7 @@ The whole part is optional: without `connector.url` the app builds and behaves a
   - `Connector.kt` holds the connection, sends the tool list after connecting (`tools/announce`), sends a `ping` every 30 s and reconnects after a drop.
   - `Tools.kt` has the tools and their descriptions for Claude.
   - `Printer.kt` and `Ipp.kt` print over IPP and scan over eSCL (AirScan).
+  - `ScreenImage.kt` draws the home screen into a detached WebView for `get_home_screen_image`.
 
 A relay other than Cloudflare is fine if it does the same: one HTTPS address for Claude and one WebSocket for the phone.
 
@@ -77,5 +78,5 @@ In `Tools.kt` add the tool to `list()` (name, description, JSON schema of parame
 ## What isn't verified
 
 - Volume in a voice call works. Printing and scanning on a real printer haven't happened yet.
-- What the tool confirmation looks like in voice mode and whether an image from a scan gets there.
+- What the tool confirmation looks like in voice mode. An image result reaches Claude through the relay (`get_home_screen_image`, 2026-11-14); whether the Claude app shows it to the user isn't checked.
 - How long Claude waits for one tool.

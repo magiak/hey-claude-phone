@@ -23,6 +23,8 @@ The Claude app can't call local MCP servers, only connectors with a public addre
 
 With the connector you design the home screen during a call: "put a big clock and the bitcoin price there". Claude writes a page, the phone stores it and shows it instead of the clock until you ask for another one or say "bring back the clock". It appears after the call ends. Public data (exchange rates, stock prices) is fetched by the phone behind the page every minute, so it stays live. Data from other connectors on claude.ai doesn't reach the phone and stays as a snapshot from the moment of the call. It works from a voice call too. Claude only edits the page: it may write it only after reading the current one, and instead of the original clock it gets a copy of it as a page (`res/raw/clock.html`). It writes a completely new one only when you explicitly ask.
 
+During the call the screen is hidden, so Claude can ask for a picture of it ("show me the home screen"): the phone draws the page off the display, the same size and look, waits 2.5 s for live data and returns a JPEG at half resolution (about 50 kB). Claude sees it, so you can tune the screen in one conversation. Whether the Claude app shows the picture to you as well isn't verified yet.
+
 You can try a page without Claude:
 
 ```bash

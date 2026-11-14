@@ -6,6 +6,7 @@
     <string name="tool_scan">Naskenovat</string>
     <string name="tool_set_home_screen">Nastavit obrazovku</string>
     <string name="tool_get_home_screen">Přečíst obrazovku</string>
+    <string name="tool_get_home_screen_image">Vyfotit obrazovku</string>
     <string name="tool_reset_home_screen">Vrátit hodiny</string>
     <string name="tool_find_meetings">Porady</string>
     <string name="tool_read_meeting">Přepis porady</string>

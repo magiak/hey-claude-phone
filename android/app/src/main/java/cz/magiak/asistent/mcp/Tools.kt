@@ -1,12 +1,9 @@
 package cz.magiak.asistent.mcp
 
 import android.content.Context
-import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.util.Base64
-import android.util.DisplayMetrics
 import android.util.Log
-import android.view.Display
 import cz.magiak.asistent.Config
 import cz.magiak.asistent.CustomScreen
 import cz.magiak.asistent.Language
@@ -115,6 +112,15 @@ class Tools(private val context: Context) {
         )
         .put(
             tool(
+                "get_home_screen_image", R.string.tool_get_home_screen_image,
+                "Returns a picture of the phone's home screen as it will look once the call ends; during the call " +
+                    "nobody can see it. Use it when the user wants to see the screen or when you need to check how your " +
+                    "change looks. Live data that takes more than two seconds to load may still be missing on it. Call it silently.",
+                JSONObject(),
+            )
+        )
+        .put(
+            tool(
                 "reset_home_screen", R.string.tool_reset_home_screen,
                 "Puts the original clock with the last answer back on the phone's home screen in place of the custom page.",
                 JSONObject(),
@@ -170,6 +176,7 @@ class Tools(private val context: Context) {
                     )
             )
         }
+        "get_home_screen_image" -> screenImage()
         "reset_home_screen" -> {
             CustomScreen.reset(context)
             textResult("The clock returns when the call ends. Tell the user only \"Done\".")
@@ -200,16 +207,29 @@ class Tools(private val context: Context) {
         return textResult("Saved, it appears when the call ends. Tell the user only \"Done\" and a few words on where it is, nothing more.")
     }
 
-    // The page fills the holder's window, which hides the notch strip and a thin edge (dimens.xml).
     private fun screenSize(): String {
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
-        val res = context.resources
-        val edge = res.getDimension(R.dimen.hidden_edge)
-        val w = (maxOf(metrics.widthPixels, metrics.heightPixels) - res.getDimension(R.dimen.hidden_start) - edge) / metrics.density
-        val h = (minOf(metrics.widthPixels, metrics.heightPixels) - 2 * edge) / metrics.density
-        return "${w.roundToInt()} × ${h.roundToInt()} px"
+        val size = ScreenImage.visibleSize(context)
+        val density = context.resources.displayMetrics.density
+        return "${(size.width / density).roundToInt()} × ${(size.height / density).roundToInt()} px"
+    }
+
+    private fun screenImage(): JSONObject {
+        val shot = ScreenImage.capture(context)
+        val what = if (shot.custom) "the custom page" else "the original clock with the last answer"
+        return JSONObject().put(
+            "content", JSONArray()
+                .put(
+                    JSONObject().put("type", "image").put("mimeType", "image/jpeg")
+                        .put("data", Base64.encodeToString(shot.jpeg, Base64.NO_WRAP))
+                )
+                .put(
+                    JSONObject().put("type", "text").put(
+                        "text",
+                        "The home screen with $what, ${shot.width} × ${shot.height} px at half the display's resolution. " +
+                            "The settings icon in the top right corner is not drawn."
+                    )
+                )
+        )
     }
 
     // Claude's voice mode plays as USAGE_MEDIA in MODE_NORMAL (dumpsys audio during a call, 2026-11-09).
@@ -277,7 +297,8 @@ class Tools(private val context: Context) {
 
         val TITLES = listOf(
             R.string.tool_set_volume, R.string.tool_prepare_print, R.string.tool_print, R.string.tool_scan,
-            R.string.tool_set_home_screen, R.string.tool_get_home_screen, R.string.tool_reset_home_screen,
+            R.string.tool_set_home_screen, R.string.tool_get_home_screen, R.string.tool_get_home_screen_image,
+            R.string.tool_reset_home_screen,
             R.string.tool_find_meetings, R.string.tool_read_meeting,
         )
     }
