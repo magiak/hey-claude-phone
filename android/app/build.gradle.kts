@@ -31,6 +31,7 @@ android {
         buildConfigField("String", "PRINTER_HOST", "\"${localProperties.getProperty("printer.host", "")}\"")
         buildConfigField("String", "ELEVENLABS_KEY", "\"${localProperties.getProperty("elevenlabs.key", "")}\"")
         buildConfigField("String", "ANTHROPIC_KEY", "\"${localProperties.getProperty("anthropic.key", "")}\"")
+        buildConfigField("String", "NTFY_URL", "\"${localProperties.getProperty("ntfy.url", "")}\"")
     }
 
     buildFeatures {

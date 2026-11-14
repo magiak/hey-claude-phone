@@ -11,6 +11,11 @@
     <string name="tool_reset_home_screen">Restore clock</string>
     <string name="tool_find_meetings">Meetings</string>
     <string name="tool_read_meeting">Meeting transcript</string>
+    <string name="tool_ring_my_phone">Ring my phone</string>
+
+    <!-- ring_my_phone notification on the user's own phone. -->
+    <string name="ring_title">Find my phone</string>
+    <string name="ring_message">Here I am!</string>
 
     <!-- Meeting archive, answers to find_meetings. -->
     <string name="meeting_archive_no_summary">No summary yet.</string>

@@ -10,6 +10,10 @@
     <string name="tool_reset_home_screen">Vrátit hodiny</string>
     <string name="tool_find_meetings">Porady</string>
     <string name="tool_read_meeting">Přepis porady</string>
+    <string name="tool_ring_my_phone">Prozvonit telefon</string>
+
+    <string name="ring_title">Najdi telefon</string>
+    <string name="ring_message">Tady jsem!</string>
 
     <string name="meeting_archive_no_summary">Shrnutí ještě není.</string>
     <string name="meeting_archive_from_transcript">Z přepisu:</string>

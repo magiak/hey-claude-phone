@@ -51,7 +51,10 @@ Add to `android/local.properties` (git ignores it):
 ```properties
 connector.url=wss://<relay-address>/phone/<key>
 printer.host=<printer IP>
+ntfy.url=https://ntfy.sh/<random topic>
 ```
+
+`ntfy.url` is optional. With it Claude gets `ring_my_phone`: "find my phone" makes your own phone ring through the [ntfy](https://ntfy.sh) app, even on silent, once "Keep alerting for highest priority" is on there. Whoever knows the topic can ring your phone, so make it long and random.
 
 Then `./gradlew installDebug` and start the app with `adb shell am start -n cz.magiak.asistent/.MainActivity`. Never `am force-stop`: it turns off the accessibility service and it has to be turned on again by hand. If the connection fails, the display says the connector is disconnected.
 

@@ -4,16 +4,22 @@ import android.content.Context
 import android.media.AudioManager
 import android.util.Base64
 import android.util.Log
+import cz.magiak.asistent.BuildConfig
 import cz.magiak.asistent.Config
 import cz.magiak.asistent.CustomScreen
 import cz.magiak.asistent.Language
 import cz.magiak.asistent.LastAnswer
 import cz.magiak.asistent.R
 import cz.magiak.asistent.meeting.MeetingArchive
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 /** MCP tools Claude can call from a voice call. A new tool goes into list() and call(); descriptions are Claude's instructions. */
@@ -22,6 +28,8 @@ class Tools(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val printer = Printer()
     private val tickets = mutableMapOf<String, Printer.Prepared>()
+    // Short: tool calls share one thread with printing and scanning.
+    private val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
 
     init {
         // LastAnswer must skip these titles when it reads the chat; the Claude app shows the announced (localized) text.
@@ -143,6 +151,17 @@ class Tools(private val context: Context) {
                 required = listOf("id"),
             )
         )
+        .apply {
+            if (BuildConfig.NTFY_URL.isNotEmpty()) put(
+                tool(
+                    "ring_my_phone", R.string.tool_ring_my_phone,
+                    "Makes the user's own mobile phone (not the one you are talking through) ring loudly, even on silent, " +
+                        "until they dismiss it. Use it when they cannot find their phone. Call it right away and silently, " +
+                        "then say only a few words.",
+                    JSONObject(),
+                )
+            )
+        }
 
     /** One JSON-RPC tools/call in, its JSON-RPC reply out. Failures go back to Claude as text. */
     fun handle(text: String): String {
@@ -184,6 +203,7 @@ class Tools(private val context: Context) {
         "find_meetings" -> textResult(MeetingArchive.find(context, args.optString("query")))
         "read_meeting" -> MeetingArchive.transcript(context, args.getString("id"))?.let { textResult(it) }
             ?: textResult("No meeting with id ${args.getString("id")}, take the id from find_meetings.", error = true)
+        "ring_my_phone" -> ringMyPhone()
         else -> textResult("Unknown tool $name.", error = true)
     }
 
@@ -283,6 +303,21 @@ class Tools(private val context: Context) {
         )
     }
 
+    // Priority 5 is what the ntfy app plays on the alarm stream when "keep alerting for highest priority" is on,
+    // so it is heard on silent. Title and text go in the query: OkHttp refuses non-ASCII header values.
+    private fun ringMyPhone(): JSONObject {
+        val url = BuildConfig.NTFY_URL.toHttpUrl().newBuilder()
+            .addQueryParameter("priority", "5")
+            .addQueryParameter("tags", "loud_sound")
+            .addQueryParameter("title", context.getString(R.string.ring_title))
+            .build()
+        val request = Request.Builder().url(url).post(context.getString(R.string.ring_message).toRequestBody()).build()
+        http.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return textResult("ntfy answered ${response.code}, the phone will not ring.", error = true)
+        }
+        return textResult("Sent to the user's phone, it should ring within seconds. Tell them in a few words that it is ringing.")
+    }
+
     private fun tool(name: String, title: Int, description: String, properties: JSONObject, required: List<String> = emptyList()) =
         JSONObject().put("name", name).put("title", context.getString(title)).put("description", description).put(
             "inputSchema", JSONObject().put("type", "object").put("properties", properties)
@@ -302,7 +337,7 @@ class Tools(private val context: Context) {
             R.string.tool_set_volume, R.string.tool_prepare_print, R.string.tool_print, R.string.tool_scan,
             R.string.tool_set_home_screen, R.string.tool_get_home_screen, R.string.tool_get_home_screen_image,
             R.string.tool_reset_home_screen,
-            R.string.tool_find_meetings, R.string.tool_read_meeting,
+            R.string.tool_find_meetings, R.string.tool_read_meeting, R.string.tool_ring_my_phone,
         )
     }
 }
