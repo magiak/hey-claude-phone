@@ -76,6 +76,8 @@ class WakeWordListener(
     }
 
     private fun check(json: String) {
+        // SpeechService.stop() still posts the final result; after a mute or pause it must not wake.
+        if (!running) return
         val heard = heard(json) ?: return
         retryMs = FIRST_RETRY_MS
         val text = heard.joinToString("  ") { "${it.word} ${"%.2f".format(it.conf)}" }
@@ -83,6 +85,9 @@ class WakeWordListener(
         onHeard(text)
         val at = wakeAt(heard)
         if (at != null) {
+            // Wakes nobody asked for came during talk and calls (2026-11-28); the gap tells them from his phrase.
+            val gap = (1 until Config.WAKE_PHRASE.size).maxOf { heard[at + it].start - heard[at + it - 1].end }
+            Log.i(Config.TAG, "Wake: gap ${"%.2f".format(gap)} s")
             stop()
             onWake(hasCommand(heard, at))
         } else if (heard.any { it.word in Config.WAKE_PHRASE.drop(1) || it.word in Config.DECOY_WORDS }) {

@@ -28,12 +28,30 @@ object Theme {
         text(R.id.question, R.color.muted, R.color.muted_dark)
         text(R.id.answer, R.color.text, R.color.text_dark)
         a.findViewById<ImageView>(R.id.settings).setColorFilter(color(R.color.status, R.color.status_dark))
+        muteIcon(a)
 
         // Otherwise the strip beside the camera notch stays black next to a light frame.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             a.window.attributes = a.window.attributes.apply {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
+        }
+    }
+
+    // On a custom page the status line is hidden, so the icon alone has to say from across the room
+    // that it is deaf: crossed out, in the clock's colour, fully opaque.
+    fun muteIcon(a: Activity) {
+        val muted = UserSettings.muted(a)
+        a.findViewById<ImageView>(R.id.mute).apply {
+            setImageResource(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
+            contentDescription = a.getString(if (muted) R.string.unmute else R.string.mute)
+            alpha = if (muted) 1f else 0.6f
+            val dark = UserSettings.dark(a)
+            setColorFilter(a.getColor(when {
+                muted -> R.color.clock
+                dark -> R.color.status_dark
+                else -> R.color.status
+            }))
         }
     }
 }

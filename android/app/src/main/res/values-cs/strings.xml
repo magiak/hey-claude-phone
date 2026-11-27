@@ -53,6 +53,10 @@
     <string name="speech_model_failed">Model řeči se nenačetl: %1$s</string>
     <string name="listening">Poslouchám</string>
     <string name="mic_dropped">Mikrofon vypadl, zkouším to znovu.</string>
+    <string name="muted">Ztlumeno, neposlouchám. Clauda spustíš klepnutím na obrazovku.</string>
+    <string name="muted_hint">Klepni na obrazovku a ptej se nahlas. Poslední odpověď tu zůstane napsaná.</string>
+    <string name="mute">Přestat poslouchat</string>
+    <string name="unmute">Zase poslouchat</string>
 
     <string name="bridge_http_only">Jen adresy http a https.</string>
     <string name="bridge_network_down">Síť neodpovídá.</string>

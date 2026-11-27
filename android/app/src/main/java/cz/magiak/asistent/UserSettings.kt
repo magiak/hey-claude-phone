@@ -9,6 +9,7 @@ object UserSettings {
     private const val CALL_IDLE_S = "call_idle_s"
     private const val DARK = "dark"
     private const val LANGUAGE = "language"
+    private const val MUTED = "muted"
 
     // 15 s of quiet is plenty, a minute felt long (his call, 2026-11-09).
     val CALL_IDLE_CHOICES = listOf(15, 30, 60)
@@ -31,6 +32,11 @@ object UserSettings {
 
     // commit, not apply: the app restarts its screens right after and reads it back.
     fun setLanguage(c: Context, value: String) = prefs(c).edit().putString(LANGUAGE, value).commit()
+
+    // Talk and calls in the room woke it without the wake word; muted, only a tap opens Claude (2026-11-28).
+    fun muted(c: Context) = prefs(c).getBoolean(MUTED, false)
+
+    fun setMuted(c: Context, value: Boolean) = prefs(c).edit().putBoolean(MUTED, value).apply()
 
     fun reset(c: Context) = prefs(c).edit().clear().apply()
 

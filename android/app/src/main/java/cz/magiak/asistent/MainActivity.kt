@@ -62,7 +62,7 @@ class MainActivity : Activity() {
     private var resumed = false
 
     private val launchAfterFlash = Runnable { openClaude() }
-    private val listenAgain = Runnable { listener.start() }
+    private val listenAgain = Runnable { listen() }
     private val hideBarsAgain = Runnable { hideSystemBars() }
     private val everyMinute = object : Runnable {
         override fun run() {
@@ -135,6 +135,14 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<View>(R.id.mute).setOnClickListener {
+            val muted = !UserSettings.muted(this)
+            UserSettings.setMuted(this, muted)
+            Log.i(Config.TAG, "Muted: $muted")
+            Theme.muteIcon(this)
+            if (!armed && recording == null) showCard()
+            refresh()
+        }
         Meeting.onChange = ::onMeetingChange
         showDemo(intent)
     }
@@ -201,8 +209,15 @@ class MainActivity : Activity() {
                 status.text = getString(R.string.claude_missing)
             // The meeting service holds the mic and listens for the wake word itself.
             Meeting.recording -> listener.stop()
-            !armed && recording == null -> listener.start()
+            !armed && recording == null -> listen()
         }
+    }
+
+    private fun listen() {
+        if (!UserSettings.muted(this)) return listener.start()
+        listener.stop()
+        listenStatus = getString(R.string.muted)
+        updateStatus()
     }
 
     // Without the service it still listens: Claude opens, only the voice-mode tap is
@@ -303,7 +318,7 @@ class MainActivity : Activity() {
         if (last == null || !Config.SHOW_LAST_ANSWER) {
             cardTitle.text = getString(R.string.ask_title)
             question.visibility = View.GONE
-            answer.text = getString(R.string.ask_hint, Config.WAKE_LABEL)
+            answer.text = if (UserSettings.muted(this)) getString(R.string.muted_hint) else getString(R.string.ask_hint, Config.WAKE_LABEL)
             return
         }
         cardTitle.text = getString(R.string.last_title, ago(last.at))
@@ -439,7 +454,7 @@ class MainActivity : Activity() {
             onDone = { note ->
                 if (recording != null) {
                     endRecording()
-                    listener.start()
+                    listen()
                 }
                 recordNote = note
                 updateStatus()

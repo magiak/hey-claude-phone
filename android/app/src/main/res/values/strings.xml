@@ -53,6 +53,10 @@
     <string name="speech_model_failed">The speech model did not load: %1$s</string>
     <string name="listening">Listening</string>
     <string name="mic_dropped">The microphone dropped out, trying again.</string>
+    <string name="muted">Muted, not listening. Tap the screen to start Claude.</string>
+    <string name="muted_hint">Tap the screen and ask out loud. The last answer stays here in writing.</string>
+    <string name="mute">Stop listening</string>
+    <string name="unmute">Listen again</string>
 
     <string name="bridge_http_only">Only http and https addresses.</string>
     <string name="bridge_network_down">The network does not respond.</string>
